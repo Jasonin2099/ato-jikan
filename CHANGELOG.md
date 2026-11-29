@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fix: a crafted backup file could inject HTML.** Job ids from a restored file went into `<option value="…">` unescaped, so a file with a job id like `"><img onerror=…>` ran script when it was loaded. Ids are now escaped, and `restore()` keeps only short `[A-Za-z0-9_-]` ids (others and duplicates get a new id; their shifts follow). Renaming such a job also no longer throws.
+- Accessibility: the wage, income, paydays, weekly hours, week counts and student-visa switch are now tied to their labels; shift, job and vacation rows give screen readers a name for every field (date, start, end, hours, job, wage, first/last day; ja/zh/en) instead of none or "h"; the language and age buttons report which one is selected (`aria-pressed`). A test checks every input and select has a name.
+
 ## 0.3.2 — 2026-11-20
 
 - When the calendar year is past the rule table's year (e.g. January 2027 with the 2026 table), a notice says the numbers use last year's rules (ja/zh/en).

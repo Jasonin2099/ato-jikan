@@ -107,14 +107,22 @@
   // ---- backup file ----
   // Shifts live only in localStorage, so a new phone or a cleared browser loses them. A backup is
   // plain JSON; restore() keeps only the fields the app knows and refuses anything else.
+  const SAFE_ID = /^[A-Za-z0-9_-]{1,32}$/;
   api.backup = st => ({ app: 'ato-jikan', v: 1, jobs: st.jobs || [], shifts: st.shifts || [], vac: st.vac || [] });
   api.restore = o => {
     if (!o || o.app !== 'ato-jikan' || o.v !== 1 || ![o.jobs, o.shifts, o.vac].every(Array.isArray)) throw new Error('not an ato-jikan backup');
     const str = x => (x == null ? '' : String(x).slice(0, 100));
-    const jobs = o.jobs.filter(j => j && j.id).map(j => ({ id: str(j.id), name: str(j.name), wage: str(j.wage) }));
-    const ids = new Set(jobs.map(j => j.id));
+    // Job ids end up in HTML attributes and selectors, so only short [A-Za-z0-9_-] ids are kept as they are;
+    // anything else (or a duplicate) gets a fresh id and its shifts follow it.
+    const used = new Set(), map = new Map();
+    const jobs = o.jobs.filter(j => j && j.id != null && j.id !== '').map((j, i) => {
+      const old = String(j.id); let id = old;
+      if (!SAFE_ID.test(id) || used.has(id)) { let k = i; do id = 'j' + k++; while (used.has(id)); }
+      used.add(id); if (!map.has(old)) map.set(old, id);
+      return { id, name: str(j.name), wage: str(j.wage) };
+    });
     const shifts = o.shifts.filter(sh => sh && !isNaN(api.dayNum(sh.date)))
-      .map(sh => ({ date: sh.date, start: str(sh.start), end: str(sh.end), hours: str(sh.hours), job: ids.has(sh.job) ? sh.job : (jobs[0] || {}).id || '' }));
+      .map(sh => ({ date: sh.date, start: str(sh.start), end: str(sh.end), hours: str(sh.hours), job: map.get(sh.job == null ? '' : String(sh.job)) || (jobs[0] || {}).id || '' }));
     const vac = o.vac.filter(p => p && !isNaN(api.dayNum(p.from)) && !isNaN(api.dayNum(p.to))).map(p => ({ from: p.from, to: p.to }));
     return { jobs, shifts, vac };
   };

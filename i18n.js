@@ -3,6 +3,7 @@
   const KEY = 'atojikan.lang', LANGS = ['ja', 'zh', 'en'];
   const S = {
     ja: {
+      aDate: '日付', aStart: '開始', aEnd: '終了', aHours: '時間数', aJob: 'バイト先', aWage: '時給', aVacFrom: '休業期間の初日', aVacTo: '休業期間の最終日',
       secShift: 'シフト・バイト先', jobsL: 'バイト先<span class="h">掛け持ちなら全部。時給は先ごと</span>', jobPh: '名前', shiftsL: 'シフト<span class="h">日付と開始・終了（日をまたいでもOK）。時刻がなければ時間数</span>',
       addJob: '＋ バイト先', addShift: '＋ シフト', addVac: '＋ 休業期間', del: '削除', bkExport: 'バックアップを保存', bkImport: 'バックアップから戻す', tBkSaved: 'バックアップを保存しました', tImported: n => `シフト ${n} 件を読み込みました`, tBadFile: 'このファイルは読み込めません', jobSum: (h, y, f) => `シフト合計 ${h} 時間 ・ ${y}（うち今後の予定 ${f}）`, stPlan: '予定シフトで超える',
       secRoll: '留学生：連続する7日間のチェック', vacL: '長期休業期間<span class="h">学則・学年暦で決まる期間（初日・最終日を含む）</span>',
@@ -44,6 +45,7 @@
       cF1: '令和8年分のルール（国税庁・日本年金機構・出入国在留管理庁）で計算', cF2: '目安です。個別の判断は勤務先・保険者・税務署へ'
     },
     zh: {
+      aDate: '日期', aStart: '开始', aEnd: '结束', aHours: '小时数', aJob: '打工单位', aWage: '时薪', aVacFrom: '长假第一天', aVacTo: '长假最后一天',
       secShift: '排班・打工单位', jobsL: '打工单位<span class="h">打几份工就全部填上，时薪各算各的</span>', jobPh: '名称', shiftsL: '排班<span class="h">日期和上下班时间（跨午夜也可以）。没有时间就填小时数</span>',
       addJob: '＋ 打工单位', addShift: '＋ 排班', addVac: '＋ 长假', del: '删除', bkExport: '保存备份', bkImport: '从备份恢复', tBkSaved: '备份已保存', tImported: n => `已导入 ${n} 条排班`, tBadFile: '无法读取这个文件', jobSum: (h, y, f) => `排班合计 ${h} 小时 ・ ${y}（其中今后的排班 ${f}）`, stPlan: '加上排班会超',
       secRoll: '留学生：任意连续7天检查', vacL: '长假期间<span class="h">按学校学则・校历填写（含首尾两天）</span>',
@@ -85,6 +87,7 @@
       cF1: '按令和8年（2026年）规则计算（国税厅・日本年金机构・出入国在留管理厅）', cF2: '仅供参考，具体请向打工单位、保险方或税务署确认'
     },
     en: {
+      aDate: 'Date', aStart: 'Start', aEnd: 'End', aHours: 'Hours', aJob: 'Job', aWage: 'Hourly wage', aVacFrom: 'First day of vacation', aVacTo: 'Last day of vacation',
       secShift: 'Shifts & jobs', jobsL: 'Employers<span class="h">Add every job you have; each has its own wage</span>', jobPh: 'Name', shiftsL: 'Shifts<span class="h">Date, start and end (past midnight is fine). No times? Enter hours</span>',
       addJob: '+ Job', addShift: '+ Shift', addVac: '+ Vacation', del: 'Delete', bkExport: 'Save backup', bkImport: 'Restore backup', tBkSaved: 'Backup saved', tImported: n => `Restored ${n} shifts`, tBadFile: "Can't read this file", jobSum: (h, y, f) => `Shifts: ${h} h · ${y} (planned from tomorrow: ${f})`, stPlan: 'Over with planned shifts',
       secRoll: 'Student visa: any 7 days in a row', vacL: 'Long vacations<span class="h">Dates set by your school (first and last day included)</span>',
@@ -144,7 +147,7 @@
     document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
-    document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+    document.querySelectorAll('#lang button').forEach(b => { b.classList.toggle('on', b.dataset.l === lang); b.setAttribute('aria-pressed', String(b.dataset.l === lang)); });
   }
   function set(l) { if (!LANGS.includes(l)) return; lang = l; try { localStorage.setItem(KEY, l); } catch (e) {} apply(); }
   root.I18N = { t, apply, set, strings: S, get lang() { return lang; } };
