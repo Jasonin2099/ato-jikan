@@ -107,3 +107,14 @@ test('restore() refuses files that are not a backup', () => {
   for (const o of [null, {}, { app: 'other', v: 1, jobs: [], shifts: [], vac: [] }, { app: 'ato-jikan', v: 2, jobs: [], shifts: [], vac: [] }, { app: 'ato-jikan', v: 1, jobs: {}, shifts: [], vac: [] }])
     assert.throws(() => S.restore(o), /backup/);
 });
+test('restore() only keeps safe job ids (they go into HTML attributes) and re-links shifts', () => {
+  const bad = '"><img src=x onerror=alert(1)>';
+  const r = S.restore({ app: 'ato-jikan', v: 1, vac: [],
+    jobs: [{ id: bad, name: 'A', wage: '1000' }, { id: 'ok_1', name: 'B', wage: '1100' }, { id: 'ok_1', name: 'C', wage: '1200' }, { id: 5, name: 'D', wage: '900' }],
+    shifts: [{ date: '2026-11-01', hours: 2, job: bad }, { date: '2026-11-02', hours: 3, job: 'ok_1' }, { date: '2026-11-03', hours: 1, job: 5 }, { date: '2026-11-04', hours: 1 }] });
+  for (const j of r.jobs) assert.match(j.id, /^[A-Za-z0-9_-]{1,32}$/);
+  assert.strictEqual(new Set(r.jobs.map(j => j.id)).size, 4, 'ids stay unique');
+  assert.deepStrictEqual(r.jobs.map(j => j.name), ['A', 'B', 'C', 'D']);
+  const nameOf = id => r.jobs.find(j => j.id === id).name;
+  assert.deepStrictEqual(r.shifts.map(sh => nameOf(sh.job)), ['A', 'B', 'D', 'A']);
+});

@@ -29,3 +29,19 @@ test('font subsets cover every character in the UI text (run tools/subset-fonts.
   const missing = [...new Set(text)].filter(c => c.codePointAt(0) > 0x7e && !have.has(c));
   assert.deepStrictEqual(missing, []);
 });
+test('every form control has an accessible name (static rows and the rendered shift/job/vacation rows)', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const forIds = new Set([...html.matchAll(/<label for="([^"]+)"/g)].map(m => m[1]));
+  const controls = [...html.matchAll(/<(input|select)\b[^>]*>/g)].map(m => m[0]).filter(c => !/type="file"/.test(c));
+  assert.ok(controls.length > 10);
+  for (const c of controls) {
+    const id = (/\bid="([^"]+)"/.exec(c) || [])[1];
+    assert.ok(/aria-label(ledby)?="[^"]+"/.test(c) || (id && forIds.has(id)), c);
+    assert.ok(!/aria-label="(h|wage)"/.test(c), 'localised label: ' + c);
+  }
+});
+test('job ids are escaped where they go into HTML and selectors', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(!/value="\$\{j\.id\}"/.test(html));
+  assert.ok(!/\[value="\$\{j\.id\}"\]/.test(html));
+});
