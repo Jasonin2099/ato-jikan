@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Notes (ja/zh/en, READMEs): since April 2026 a health-insurance dependent with wage income only can be judged from the employment contract (労働条件通知書 etc.); unplanned overtime that later pushes the year over the line does not end the dependency if it stays within reason; contracts without stated hours ("シフト制による") can't use this. Source added: Japan Pension Service, 労働契約内容による年間収入での被扶養者の認定 (2026-05-01) and the MHLW notice of 2025-10-01. Fonts re-subset for the new characters; `i18n.js?v=` bumped.
+
 ## 0.3.3 — 2026-11-29
 
 - **Fix: a crafted backup file could inject HTML.** Job ids from a restored file went into `<option value="…">` unescaped, so a file with a job id like `"><img onerror=…>` ran script when it was loaded. Ids are now escaped, and `restore()` keeps only short `[A-Za-z0-9_-]` ids (others and duplicates get a new id; their shifts follow). Renaming such a job also no longer throws.
