@@ -31,7 +31,7 @@ All numbers live in [`rules/2026.json`](rules/2026.json). Each entry cites its o
 ## Disclaimers
 - **Resident tax (住民税) is not calculated**, because its exemption line differs by municipality.
 - **The long-vacation limit uses a conservative 40 h/week** (8 h/day; Labour Standards Act Art. 32).
-- Salary income only. Tax thresholds use the amount **paid** from January to December. The health-insurance dependency test uses **expected income over the next 12 months**, which may include commuting allowance.
+- Salary income only. Tax thresholds use the amount **paid** from January to December. The health-insurance dependency test uses **expected income over the next 12 months**, which may include commuting allowance. Since April 2026, wage-only income can be judged from the employment contract (労働条件通知書 etc.), and unplanned overtime that later pushes you over does not end the dependency if it stays within reason; contracts that don't state hours ("per shift schedule") can't use this ([Japan Pension Service](https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202605/0501.html)).
 - These are estimates. Check with your employer, your parent's health insurer, the tax office or immigration. The author accepts no liability.
 
 ## Development
