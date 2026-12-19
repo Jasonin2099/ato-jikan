@@ -2,7 +2,7 @@
 
 [日本語](README.md) ・ [中文](README.zh.md)
 
-A tool for students with part-time jobs in Japan: it works out **how many more hours you can work this year without crossing the dependent-income thresholds ("年収の壁") under the 2026 rules**. It also applies the 28-hours-a-week limit for international students and makes a shareable 1600×2000 result image.
+A tool for students with part-time jobs in Japan: it works out **how many more hours you can work this year without crossing the dependent-income thresholds ("年収の壁") under the 2026 or 2027 rules**. It also applies the 28-hours-a-week limit for international students and makes a shareable 1600×2000 result image.
 
 **▶ Try it:** https://jasonin2099.github.io/ato-jikan/
 
@@ -26,7 +26,7 @@ A tool for students with part-time jobs in Japan: it works out **how many more h
 - Source: [Immigration Services Agency, 資格外活動許可](https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00003.html)
 
 ## Rules and sources
-All numbers live in [`rules/2026.json`](rules/2026.json). Each entry cites its official source (National Tax Agency No.1177 / 1410 / 1199 / 1180, the 2026 tax reform, Japan Pension Service, Immigration Services Agency) and its year.
+All numbers live in [`rules/2026.json`](rules/2026.json) and [`rules/2027.json`](rules/2027.json). Each entry cites its official source (National Tax Agency No.1177 / 1410 / 1199 / 1180, the 2026 tax reform, Japan Pension Service, Immigration Services Agency) and its year. For 2026 and 2027 the basic deduction is ¥1,040,000 and the minimum employment-income deduction is ¥740,000 (wages up to ¥2,200,000). The 18 December 2026 ruling-party tax outline for FY2027 does not change the amounts this tool uses.
 
 ## Disclaimers
 - **Resident tax (住民税) is not calculated**, because its exemption line differs by municipality.
@@ -35,7 +35,7 @@ All numbers live in [`rules/2026.json`](rules/2026.json). Each entry cites its o
 - These are estimates. Check with your employer, your parent's health insurer, the tax office or immigration. The author accepts no liability.
 
 ## Development
-`npm test` (Node 18+). `calc.js` is a pure module that works in both the browser and Node. Add `rules/2027.json` for the next year. Corrections are welcome as issues or PRs; please include the source.
+`npm test` (Node 18+). `calc.js` is a pure module that works in both the browser and Node. The page loads `rules/2026.json` in 2026 and `rules/2027.json` from 2027. Corrections are welcome as issues or PRs; please include the source.
 
 ## License
 MIT

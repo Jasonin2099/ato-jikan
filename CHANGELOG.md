@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rules: add `rules/2027.json` (令和9年分). NTA No.1199 and No.1410 keep the 令和8年分 amounts for 令和9年分 (基礎控除 104万円, 給与所得控除 74万円 / 給与収入220万円以下). The 令和9年度与党税制改正大綱 decided on 2026-12-18 does not change those amounts, 扶養親族の所得要件 62万円, 扶養控除, or 特定親族特別控除. The page loads the table for the calendar year (2026 through 2026, 2027 from 2027). `kyuyoKojo.desc` in both tables now says 給与収入220万円以下. Year labels follow the loaded table; both JSON files are precached.
 - Notes (ja/zh/en, READMEs): since April 2026 a health-insurance dependent with wage income only can be judged from the employment contract (労働条件通知書 etc.); unplanned overtime that later pushes the year over the line does not end the dependency if it stays within reason; contracts without stated hours ("シフト制による") can't use this. Source added: Japan Pension Service, 労働契約内容による年間収入での被扶養者の認定 (2026-05-01) and the MHLW notice of 2025-10-01. Fonts re-subset for the new characters; `i18n.js?v=` bumped.
 
 ## 0.3.3 — 2026-11-29

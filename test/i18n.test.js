@@ -20,3 +20,13 @@ for (const l of ['zh', 'en']) {
 test('no string is empty', () => {
   for (const l in S) for (const k in S[l]) if (typeof S[l][k] === 'string') assert.ok(S[l][k].trim(), `${l}.${k}`);
 });
+test('year labels name 2026 and 2027 in every language', () => {
+  for (const l of ['ja', 'zh', 'en']) {
+    for (const y of [2026, 2027]) {
+      for (const k of ['title', 'sub', 'cSrc', 'cF1']) {
+        assert.strictEqual(typeof S[l][k], 'function', `${l}.${k}`);
+        assert.ok(String(S[l][k](y)).includes(String(y)), `${l}.${k}(${y})`);
+      }
+    }
+  }
+});

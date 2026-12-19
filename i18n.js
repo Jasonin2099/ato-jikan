@@ -11,8 +11,8 @@
       rollOver: (n, m, L, f) => `上限を超える7日間が ${n} 個あります。最大は ${f} からの ${m} 時間（上限 ${L}）`, rollDay: n => `休業中に1日8時間を超える日が ${n} 日あります`,
       rollOverlap: n => `時間が重なるシフトが ${n} 件（重なりは1回だけ数えています）`, rollRoom: (d, h) => `${d} にあと入れられるのは ${h} 時間`,
       rollNote: '暦の週ではなく、どの連続7日間でも数えます。休業期間をまたぐ7日間は保守的に28時間で判定します。',
-      mkBusy: '作成中…', loading: '読み込み中…', tShared: '共有しました', cWalls: '今年の壁', cSrc: '出典：国税庁・日本年金機構・出入国在留管理庁（2026年分）', statW: '時間 / 週', statM: '時間 / 月', statY: 'あと稼げる', barL: m => `受け取り済み ${m}`, tMade: '画像ができました', tSaved: '画像を保存しました', hsFull: 'もう壁に届いています。今年はおつかれさまでした',
-      introH: '扶養の壁まで、今年あと何時間？', introP: '時給と今年の収入を入れるだけ。150万・178万などの壁の手前で、あと何時間働けるかを逆算します。留学生の週28時間ルールにも対応。', miniK: '今年あと', htmlLang: 'ja', title: 'あと何時間 — 学生バイトの年収の壁 逆算（2026年分）', brand: 'あと何時間', sub: '2026年分（令和8年）',
+      mkBusy: '作成中…', loading: '読み込み中…', tShared: '共有しました', cWalls: '今年の壁', cSrc: y => `出典：国税庁・日本年金機構・出入国在留管理庁（${y}年分）`, statW: '時間 / 週', statM: '時間 / 月', statY: 'あと稼げる', barL: m => `受け取り済み ${m}`, tMade: '画像ができました', tSaved: '画像を保存しました', hsFull: 'もう壁に届いています。今年はおつかれさまでした',
+      introH: '扶養の壁まで、今年あと何時間？', introP: '時給と今年の収入を入れるだけ。150万・178万などの壁の手前で、あと何時間働けるかを逆算します。留学生の週28時間ルールにも対応。', miniK: '今年あと', htmlLang: 'ja', title: y => `あと何時間 — 学生バイトの年収の壁 逆算（${y}年分）`, brand: 'あと何時間', sub: y => `${y}年分（令和${y - 2018}年）`,
       hkDefault: '今年、扶養を外れずに働けるのは', hUnit: '時間',
       secYou: 'あなたについて', age: '年齢<span class="h">12月31日時点</span>', age1922: '19〜22歳', ageOther: 'それ以外',
       intl: '留学生（資格外活動）<span class="h">週28時間の上限も計算します</span>',
@@ -42,7 +42,7 @@
       proj: (wk, p, a, b) => `いまのペース（週${wk}h）だと年末の合計は <b>${p}</b>。親の控除は ${a} → <b>${b}</b>`,
       cTitle: y => `${y}年  あと何時間`, cLegal: '在留資格のルール内で、今年あと', cMoney: L => `${L}に収まるように、今年あと`, cUnit: '時間',
       cW: w => `= 週あたり 約${w}時間`, cM: (m, p) => `= 月あたり 約${m}時間（給料あと${p}回）`, cRoom: (r, w) => `あと ${r} ・ 時給 ${w}`,
-      cF1: '令和8年分のルール（国税庁・日本年金機構・出入国在留管理庁）で計算', cF2: '目安です。個別の判断は勤務先・保険者・税務署へ'
+      cF1: y => `令和${y - 2018}年分（${y}年）のルール（国税庁・日本年金機構・出入国在留管理庁）で計算`, cF2: '目安です。個別の判断は勤務先・保険者・税務署へ'
     },
     zh: {
       aDate: '日期', aStart: '开始', aEnd: '结束', aHours: '小时数', aJob: '打工单位', aWage: '时薪', aVacFrom: '长假第一天', aVacTo: '长假最后一天',
@@ -53,8 +53,8 @@
       rollOver: (n, m, L, f) => `有 ${n} 个连续7天超了上限。最多的是 ${f} 起的 ${m} 小时（上限 ${L}）`, rollDay: n => `长假中有 ${n} 天超过每天8小时`,
       rollOverlap: n => `有 ${n} 处排班时间重叠（重叠部分只算一次）`, rollRoom: (d, h) => `${d} 还能排 ${h} 小时`,
       rollNote: '不按日历上的周算，而是任意连续7天都要算。跨长假首尾的7天，保守地按28小时判断。',
-      mkBusy: '正在生成…', loading: '加载中…', tShared: '已分享', cWalls: '今年的几道线', cSrc: '依据：国税厅、日本年金机构、出入国在留管理厅（2026年）', statW: '小时 / 周', statM: '小时 / 月', statY: '还能挣', barL: m => `已领 ${m}`, tMade: '结果图做好了', tSaved: '图片已保存', hsFull: '已经到线了，今年辛苦啦',
-      introH: '离年收入上限，今年还能打几小时？', introP: '填上时薪和今年已到手的工资，就能倒推出在各道「年收入之墙」之前还能打几小时工。留学生每周 28 小时的上限也一起算。', miniK: '今年还能打', htmlLang: 'zh-CN', title: '还能打几小时 — 在日学生打工年收入之壁倒推（2026年）', brand: '还能打几小时', sub: '2026年（令和8年）规则',
+      mkBusy: '正在生成…', loading: '加载中…', tShared: '已分享', cWalls: '今年的几道线', cSrc: y => `依据：国税厅、日本年金机构、出入国在留管理厅（${y}年）`, statW: '小时 / 周', statM: '小时 / 月', statY: '还能挣', barL: m => `已领 ${m}`, tMade: '结果图做好了', tSaved: '图片已保存', hsFull: '已经到线了，今年辛苦啦',
+      introH: '离年收入上限，今年还能打几小时？', introP: '填上时薪和今年已到手的工资，就能倒推出在各道「年收入之墙」之前还能打几小时工。留学生每周 28 小时的上限也一起算。', miniK: '今年还能打', htmlLang: 'zh-CN', title: y => `还能打几小时 — 在日学生打工年收入之壁倒推（${y}年）`, brand: '还能打几小时', sub: y => `${y}年（令和${y - 2018}年）规则`,
       hkDefault: '今年不超出扶養范围，还能打', hUnit: '小时',
       secYou: '关于你', age: '年龄<span class="h">按12月31日计算</span>', age1922: '19〜22岁', ageOther: '其他',
       intl: '留学生（資格外活動）<span class="h">留学签证的打工许可。同时计算每周28小时上限</span>',
@@ -84,7 +84,7 @@
       proj: (wk, p, a, b) => `按现在的节奏（每周${wk}小时），年底合计 <b>${p}</b>。父母的控除 ${a} → <b>${b}</b>`,
       cTitle: y => `${y}年  还能打几小时`, cLegal: '按在留资格的规定，今年还能打', cMoney: L => `要控制在${L}，今年还能打`, cUnit: '小时',
       cW: w => `= 每周约 ${w} 小时`, cM: (m, p) => `= 每月约 ${m} 小时（还剩 ${p} 次发薪）`, cRoom: (r, w) => `还能挣 ${r} ・ 时薪 ${w}`,
-      cF1: '按令和8年（2026年）规则计算（国税厅・日本年金机构・出入国在留管理厅）', cF2: '仅供参考，具体请向打工单位、保险方或税务署确认'
+      cF1: y => `按令和${y - 2018}年（${y}年）规则计算（国税厅・日本年金机构・出入国在留管理厅）`, cF2: '仅供参考，具体请向打工单位、保险方或税务署确认'
     },
     en: {
       aDate: 'Date', aStart: 'Start', aEnd: 'End', aHours: 'Hours', aJob: 'Job', aWage: 'Hourly wage', aVacFrom: 'First day of vacation', aVacTo: 'Last day of vacation',
@@ -95,8 +95,8 @@
       rollOver: (n, m, L, f) => `${n} runs of 7 days go over. Worst: ${m} h from ${f} (limit ${L})`, rollDay: n => `${n} vacation day(s) over 8 h`,
       rollOverlap: n => `${n} overlapping shift(s) (the overlap is counted once)`, rollRoom: (d, h) => `On ${d} you can still add ${h} h`,
       rollNote: 'Counted over any 7 days in a row, not calendar weeks. A 7-day run that crosses a vacation start or end is checked against 28 h to be safe.',
-      mkBusy: 'Making…', loading: 'Loading…', tShared: 'Shared', cWalls: 'This year\'s walls', cSrc: 'Sources: NTA, Japan Pension Service, Immigration Services Agency (2026)', statW: 'h / week', statM: 'h / month', statY: 'left to earn', barL: m => `${m} paid`, tMade: 'Image ready', tSaved: 'Image saved', hsFull: 'You have hit the line. Rest up, you earned it.',
-      introH: 'How many more hours can you work this year?', introP: 'Enter your hourly wage and what you have earned so far. We work back from Japan\'s income walls (1.5M yen and more) and the 28-hour weekly limit for international students.', miniK: 'Left this year', htmlLang: 'en', title: 'ato-jikan — how many more hours can a student work in Japan (2026)', brand: 'ato-jikan', sub: '2026 rules',
+      mkBusy: 'Making…', loading: 'Loading…', tShared: 'Shared', cWalls: 'This year\'s walls', cSrc: y => `Sources: NTA, Japan Pension Service, Immigration Services Agency (${y})`, statW: 'h / week', statM: 'h / month', statY: 'left to earn', barL: m => `${m} paid`, tMade: 'Image ready', tSaved: 'Image saved', hsFull: 'You have hit the line. Rest up, you earned it.',
+      introH: 'How many more hours can you work this year?', introP: 'Enter your hourly wage and what you have earned so far. We work back from Japan\'s income walls (1.5M yen and more) and the 28-hour weekly limit for international students.', miniK: 'Left this year', htmlLang: 'en', title: y => `ato-jikan — how many more hours can a student work in Japan (${y})`, brand: 'ato-jikan', sub: y => `${y} rules`,
       hkDefault: 'Staying a dependent, this year you can still work', hUnit: 'hours',
       secYou: 'About you', age: 'Age<span class="h">as of Dec 31</span>', age1922: '19–22', ageOther: 'Other',
       intl: 'International student (資格外活動)<span class="h">Work permit on a student visa. Adds the 28 h/week cap</span>',
@@ -126,7 +126,7 @@
       proj: (wk, p, a, b) => `At your pace (${wk} h a week) you end the year at <b>${p}</b>. Parent’s deduction: ${a} → <b>${b}</b>`,
       cTitle: y => `${y}  ato-jikan`, cLegal: 'Within my visa rules, I can still work', cMoney: L => `To stay ${L}, I can still work`, cUnit: 'h',
       cW: w => `= about ${w} h a week`, cM: (m, p) => `= about ${m} h a month (${p} paydays left)`, cRoom: (r, w) => `${r} left · ${w} an hour`,
-      cF1: 'Based on the 2026 rules (NTA, Japan Pension Service, Immigration Agency)', cF2: 'An estimate. Ask your employer, insurer or tax office.'
+      cF1: y => `Based on the ${y} rules (NTA, Japan Pension Service, Immigration Agency)`, cF2: 'An estimate. Ask your employer, insurer or tax office.'
     }
   };
   function detect() {
@@ -140,15 +140,19 @@
     return 'ja';
   }
   let lang = detect();
+  // Calendar year of the loaded rule table (2026 until rules load, then R.year).
+  let rulesYear = Math.min(2027, Math.max(2026, new Date().getFullYear()));
   const t = k => (k in S[lang] ? S[lang][k] : S.ja[k]);
+  const yearText = k => { const v = t(k); return typeof v === 'function' ? v(rulesYear) : v; };
   function apply() {
     document.documentElement.lang = t('htmlLang');
-    document.title = t('title');
-    document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+    document.title = yearText('title');
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = yearText(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
     document.querySelectorAll('#lang button').forEach(b => { b.classList.toggle('on', b.dataset.l === lang); b.setAttribute('aria-pressed', String(b.dataset.l === lang)); });
   }
   function set(l) { if (!LANGS.includes(l)) return; lang = l; try { localStorage.setItem(KEY, l); } catch (e) {} apply(); }
-  root.I18N = { t, apply, set, strings: S, get lang() { return lang; } };
+  function setYear(y) { rulesYear = y; apply(); }
+  root.I18N = { t, apply, set, setYear, strings: S, get lang() { return lang; }, get year() { return rulesYear; } };
 })(self);
