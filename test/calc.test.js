@@ -1,23 +1,30 @@
 const test = require('node:test'), assert = require('node:assert');
-const R = require('../rules/2026.json'), C = require('../calc.js');
+const TABLES = [require('../rules/2026.json'), require('../rules/2027.json')];
+const R = TABLES[0], C = require('../calc.js');
 const base = { wage: 1000, pays: 3, young: true, weeksLeft: 10 };
-const amounts = y => C.walls(R, y).map(w => w.amount);
+const amounts = (rules, y) => C.walls(rules, y).map(w => w.amount);
 
-test('young walls are 136/150/159/178/197万円', () => {
-  assert.deepStrictEqual(amounts(true), [1360000, 1500000, 1590000, 1780000, 1970000]);
-});
-test('other-age walls are 130/136/178万円', () => {
-  assert.deepStrictEqual(amounts(false), [1300000, 1360000, 1780000]);
-});
-test('every rule cites an official source and year', () => {
-  for (const [k, v] of Object.entries(R)) if (v && typeof v === 'object') {
-    assert.match(v.url, /^https:\/\/www\.(nta|nenkin|moj)\.go\.jp\//, k); assert.ok(v.source, k); assert.strictEqual(v.year, 2026, k);
-  }
-});
-test('150万円 is 未満: 1,499,999 ok, 1,500,000 over', () => {
-  const s = ytd => C.compute(R, { ...base, ytd }).status.find(x => x.id === 'shaho').over;
-  assert.strictEqual(s(1499999), false); assert.strictEqual(s(1500000), true);
-});
+for (const rules of TABLES) {
+  test(`${rules.year}: young walls are 136/150/159/178/197万円`, () => {
+    assert.deepStrictEqual(amounts(rules, true), [1360000, 1500000, 1590000, 1780000, 1970000]);
+  });
+  test(`${rules.year}: other-age walls are 130/136/178万円`, () => {
+    assert.deepStrictEqual(amounts(rules, false), [1300000, 1360000, 1780000]);
+  });
+  test(`${rules.year}: every rule cites an official source and year`, () => {
+    for (const [k, v] of Object.entries(rules)) if (v && typeof v === 'object') {
+      assert.match(v.url, /^https:\/\/www\.(nta|nenkin|moj)\.go\.jp\//, k); assert.ok(v.source, k); assert.strictEqual(v.year, rules.year, k);
+    }
+  });
+  test(`${rules.year}: 150万円 is 未満: 1,499,999 ok, 1,500,000 over`, () => {
+    const s = ytd => C.compute(rules, { ...base, ytd }).status.find(x => x.id === 'shaho').over;
+    assert.strictEqual(s(1499999), false); assert.strictEqual(s(1500000), true);
+  });
+  test(`${rules.year}: 178万円 = 74万 + 基礎控除104万 (own income tax starts above)`, () => {
+    assert.strictEqual(C.walls(rules, true).find(w => w.id === 'tax').amount, 1780000);
+  });
+}
+
 test('136万円: exactly 136万 keeps 特定扶養 63万, +1 yen moves to 特定親族特別控除 (still 63万)', () => {
   assert.strictEqual(C.parentDed(R, 1360000, true), 630000);
   assert.strictEqual(C.parentDed(R, 1360001, true), 630000);
@@ -31,9 +38,6 @@ test('159万円: 63万 up to 159万, 61万 above', () => {
 test('No.1177 table steps', () => {
   const want = [[1640000,610000],[1690000,510000],[1740000,410000],[1790000,310000],[1840000,210000],[1890000,110000],[1940000,60000],[1970000,30000]];
   for (const [y, d] of want) assert.strictEqual(C.parentDed(R, y, true), d, String(y));
-});
-test('178万円 = 74万 + 基礎控除104万 (own income tax starts above)', () => {
-  assert.strictEqual(C.walls(R, true).find(w => w.id === 'tax').amount, 1780000);
 });
 test('197万円: 3万 at 197万, 0 above', () => {
   assert.strictEqual(C.parentDed(R, 1970000, true), 30000);

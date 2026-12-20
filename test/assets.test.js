@@ -6,6 +6,14 @@ const core = JSON.parse('[' + /const CORE = \[([\s\S]*?)\];/.exec(sw)[1].replace
 test('every precached file exists', () => {
   for (const f of core) if (f !== './') assert.ok(fs.existsSync(path.join(root, f)), f);
 });
+test('both yearly rule tables are precached and the page loads the table for the calendar year', () => {
+  assert.ok(core.includes('rules/2026.json'));
+  assert.ok(core.includes('rules/2027.json'));
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /RULE_YEAR/);
+  assert.match(html, /rules\/'\s*\+\s*RULE_YEAR/);
+  assert.ok(!/fetch\('rules\/2026\.json'\)/.test(html));
+});
 test('manifest icons exist and are precached for offline install', () => {
   const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
   for (const i of m.icons) {

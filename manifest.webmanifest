@@ -1,7 +1,7 @@
 {
   "name": "あと何時間 — 学生バイトの年収の壁",
   "short_name": "あと何時間",
-  "description": "扶養の壁（2026年分）まで今年あと何時間働けるかを逆算 / 还能打几小时 / ato-jikan",
+  "description": "扶養の壁まで今年あと何時間働けるかを逆算 / 还能打几小时 / ato-jikan",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
