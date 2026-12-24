@@ -107,6 +107,59 @@ test('restore() refuses files that are not a backup', () => {
   for (const o of [null, {}, { app: 'other', v: 1, jobs: [], shifts: [], vac: [] }, { app: 'ato-jikan', v: 2, jobs: [], shifts: [], vac: [] }, { app: 'ato-jikan', v: 1, jobs: {}, shifts: [], vac: [] }])
     assert.throws(() => S.restore(o), /backup/);
 });
+test('impossible calendar dates are rejected instead of rolling over', () => {
+  for (const s of ['2026-02-30', '2026-02-29', '2026-04-31', '2026-13-01', '2026-00-10', '2026-01-00'])
+    assert.ok(isNaN(S.dayNum(s)), s);
+  assert.ok(!isNaN(S.dayNum('2028-02-29')));
+  assert.strictEqual(S.dayStr(S.dayNum('2028-02-29')), '2028-02-29');
+  assert.ok(!isNaN(S.dayNum('2026-02-28')));
+  assert.ok(isNaN(S.dayNum(['2026-10-27'])));
+  assert.ok(isNaN(S.dayNum(20261027)));
+});
+test('impossible dates are ignored by interval, dayHours, roomOn and isVac', () => {
+  assert.strictEqual(S.interval({ date: '2026-02-30', start: '10:00', end: '12:00' }), null);
+  assert.deepStrictEqual(S.dayHours([{ date: '2026-02-30', hours: 4 }, { date: '2026-04-31', start: '10:00', end: '12:00' }]).hours, {});
+  assert.strictEqual(S.roomOn(R, [], [], '2026-02-30'), null);
+  assert.ok(!S.isVac([{ from: '2026-02-30', to: '2026-03-02' }], S.dayNum('2026-03-01')));
+  assert.ok(!S.isVac([{ from: '2026-03-10', to: '2026-03-01' }], S.dayNum('2026-03-05')));
+});
+test('non-finite hours and wages are ignored', () => {
+  for (const hours of [Infinity, -Infinity, NaN, 'Infinity', '-Infinity']) {
+    assert.deepStrictEqual(S.dayHours([{ date: '2026-11-02', hours }]).hours, {});
+    assert.strictEqual(S.shiftHours({ date: '2026-11-02', hours }), 0);
+  }
+  assert.strictEqual(S.shiftHours({ date: '2026-11-02', hours: 3.5 }), 3.5);
+  assert.deepStrictEqual(S.dayHours([{ date: '2026-11-02', hours: 3.5 }]).hours, { [S.dayNum('2026-11-02')]: 3.5 });
+  for (const wage of [Infinity, -Infinity, NaN, 'Infinity']) {
+    const r = S.byJob([{ id: 'a', wage }], [{ date: '2026-11-02', hours: 2, job: 'a' }], '2026-11-01');
+    assert.strictEqual(r.rows[0].wage, 0); assert.strictEqual(r.income, 0); assert.ok(Number.isFinite(r.income));
+  }
+  assert.strictEqual(S.byJob([{ id: 'a', wage: 1100 }], [{ date: '2026-11-02', hours: Infinity, job: 'a' }], '2026-11-01').income, 0);
+});
+test('restore() drops impossible dates, non-string dates and reversed vacation ranges', () => {
+  const r = S.restore({ app: 'ato-jikan', v: 1,
+    jobs: [{ id: 'a', name: 'A', wage: '1000' }],
+    shifts: [
+      { date: '2026-02-30', hours: 2, job: 'a' },
+      { date: '2026-02-29', hours: 2, job: 'a' },
+      { date: '2026-04-31', hours: 2, job: 'a' },
+      { date: '2026-13-01', hours: 2, job: 'a' },
+      { date: '2026-00-10', hours: 2, job: 'a' },
+      { date: '2026-01-00', hours: 2, job: 'a' },
+      { date: ['2026-10-27'], hours: 2, job: 'a' },
+      { date: '2028-02-29', hours: 2, job: 'a' },
+      { date: '2026-10-27', hours: 2, job: 'a' }
+    ],
+    vac: [
+      { from: '2026-02-30', to: '2026-03-02' },
+      { from: '2026-12-20', to: '2026-02-30' },
+      { from: ['2026-12-20'], to: '2027-01-07' },
+      { from: '2027-01-07', to: '2026-12-20' },
+      { from: '2026-12-20', to: '2027-01-07' }
+    ] });
+  assert.deepStrictEqual(r.shifts.map(sh => sh.date), ['2028-02-29', '2026-10-27']);
+  assert.deepStrictEqual(r.vac, [{ from: '2026-12-20', to: '2027-01-07' }]);
+});
 test('restore() only keeps safe job ids (they go into HTML attributes) and re-links shifts', () => {
   const bad = '"><img src=x onerror=alert(1)>';
   const r = S.restore({ app: 'ato-jikan', v: 1, vac: [],

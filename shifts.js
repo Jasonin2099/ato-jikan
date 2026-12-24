@@ -9,7 +9,15 @@
 
   // ---- dates ----
   const DAY = 1440;
-  api.dayNum = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
+  // Date.UTC rolls impossible calendar dates forward (2026-02-30 → 2026-03-02). Reject any value whose
+  // UTC year/month/day does not round-trip to the input. Non-strings are rejected so a backup cannot
+  // smuggle a date through ToString (e.g. ['2026-10-27']).
+  api.dayNum = s => {
+    if (typeof s !== 'string') return NaN;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (!m) return NaN;
+    const y = +m[1], mo = +m[2], d = +m[3], t = Date.UTC(y, mo - 1, d), dt = new Date(t);
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? t / 864e5 : NaN;
+  };
   api.dayStr = n => new Date(n * 864e5).toISOString().slice(0, 10);
   api.mins = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m && +m[2] < 60 && (+m[1] < 24 || (+m[1] === 24 && +m[2] === 0)) ? +m[1] * 60 + +m[2] : NaN; };
 
@@ -34,7 +42,7 @@
     (shifts || []).forEach((sh, i) => {
       const v = api.interval(sh);
       if (v) iv.push([v[0], v[1], i]);
-      else { const d = api.dayNum(sh.date), h = +sh.hours; if (!isNaN(d) && h > 0) min[d] = (min[d] || 0) + Math.round(h * 60); }
+      else { const d = api.dayNum(sh.date), h = +sh.hours; if (!isNaN(d) && Number.isFinite(h) && h > 0) min[d] = (min[d] || 0) + Math.round(h * 60); }
     });
     iv.sort((p, q) => p[0] - q[0]);
     let cur = null;
@@ -49,7 +57,7 @@
 
   // ---- long vacation (長期休業期間) ----
   // periods: [{from:'YYYY-MM-DD', to:'YYYY-MM-DD'}], both ends inclusive, as set by the school's 学則.
-  api.isVac = (periods, d) => (periods || []).some(p => { const a = api.dayNum(p.from), b = api.dayNum(p.to); return !isNaN(a) && !isNaN(b) && d >= a && d <= b; });
+  api.isVac = (periods, d) => (periods || []).some(p => { const a = api.dayNum(p.from), b = api.dayNum(p.to); return !isNaN(a) && !isNaN(b) && a <= b && d >= a && d <= b; });
 
   // ---- rolling 7-day check ----
   // 資格外活動許可 (留学): 1週28時間以内 counted over ANY 7 consecutive days, not calendar weeks.
@@ -91,9 +99,9 @@
   // ---- several employers ----
   // jobs: [{id, name, wage}]. Hours of each shift (overlaps not removed: each employer pays its own shift)
   // times that job's wage. `future` only counts shifts dated after `today` (planned, not paid yet).
-  api.shiftHours = sh => { const v = api.interval(sh); return v ? (v[1] - v[0]) / 60 : Math.max(0, +sh.hours || 0); };
+  api.shiftHours = sh => { const v = api.interval(sh); if (v) return (v[1] - v[0]) / 60; const h = +sh.hours; return Number.isFinite(h) ? Math.max(0, h) : 0; };
   api.byJob = (jobs, shifts, today) => {
-    const t = api.dayNum(today), rows = (jobs || []).map(j => ({ id: j.id, name: j.name, wage: Math.max(0, +j.wage || 0), hours: 0, income: 0, future: 0 }));
+    const t = api.dayNum(today), rows = (jobs || []).map(j => { const w = +j.wage; return { id: j.id, name: j.name, wage: Number.isFinite(w) ? Math.max(0, w) : 0, hours: 0, income: 0, future: 0 }; });
     const find = id => rows.find(r => r.id === id) || rows[0];
     for (const sh of shifts || []) {
       const r = find(sh.job); if (!r) continue;
@@ -121,9 +129,14 @@
       used.add(id); if (!map.has(old)) map.set(old, id);
       return { id, name: str(j.name), wage: str(j.wage) };
     });
-    const shifts = o.shifts.filter(sh => sh && !isNaN(api.dayNum(sh.date)))
+    const shifts = o.shifts.filter(sh => sh && typeof sh.date === 'string' && !isNaN(api.dayNum(sh.date)))
       .map(sh => ({ date: sh.date, start: str(sh.start), end: str(sh.end), hours: str(sh.hours), job: map.get(sh.job == null ? '' : String(sh.job)) || (jobs[0] || {}).id || '' }));
-    const vac = o.vac.filter(p => p && !isNaN(api.dayNum(p.from)) && !isNaN(api.dayNum(p.to))).map(p => ({ from: p.from, to: p.to }));
+    // Reversed ranges (from > to) never cover a day; drop them so a restored backup cannot keep a dead period.
+    const vac = o.vac.filter(p => {
+      if (!p || typeof p.from !== 'string' || typeof p.to !== 'string') return false;
+      const a = api.dayNum(p.from), b = api.dayNum(p.to);
+      return !isNaN(a) && !isNaN(b) && a <= b;
+    }).map(p => ({ from: p.from, to: p.to }));
     return { jobs, shifts, vac };
   };
 
