@@ -43,6 +43,23 @@ for (const R of tables) {
   });
 }
 
+test('calendar year selects 2026 through 2026 and 2027 from 2027; unknown years fall back', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  const m = /const RULE_YEAR = y => ([^;]+);/.exec(html);
+  assert.ok(m, 'RULE_YEAR');
+  const RULE_YEAR = new Function('y', 'return (' + m[1] + ');');
+  assert.strictEqual(RULE_YEAR(2025), 2026);
+  assert.strictEqual(RULE_YEAR(2026), 2026);
+  assert.strictEqual(RULE_YEAR(2027), 2027);
+  assert.strictEqual(RULE_YEAR(2028), 2027);
+  const fs = require('fs'), path = require('path');
+  for (const y of [2025, 2026, 2027, 2028, 2030]) {
+    const file = path.join(__dirname, '..', 'rules', RULE_YEAR(y) + '.json');
+    assert.ok(fs.existsSync(file), file);
+    assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).year, RULE_YEAR(y));
+  }
+});
+
 test('令和9年分 keeps the 令和8年分 amounts; note cites the 2026-12-18 outline', () => {
   const [a, b] = tables;
   for (const k of KEYS) {

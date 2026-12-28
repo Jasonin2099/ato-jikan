@@ -30,3 +30,21 @@ test('year labels name 2026 and 2027 in every language', () => {
     }
   }
 });
+test('every data-i18n key in the page exists, and function strings interpolate their arguments', () => {
+  const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+  const used = new Set([
+    ...[...html.matchAll(/data-i18n(?:-ph|-alt)?="([^"]+)"/g)].map(m => m[1]),
+    ...[...html.matchAll(/\bt\(['"]([^'"]+)['"]\)/g)].map(m => m[1])
+  ]);
+  for (const k of used) assert.ok(k in S.ja, k);
+  for (const l of ['ja', 'zh', 'en']) {
+    for (const [k, v] of Object.entries(S[l])) {
+      if (typeof v !== 'function' || k === 'man' || k === 'yen') continue;
+      const args = Array.from({ length: v.length }, (_, i) => 'ARG' + i + 'X');
+      const out = String(v(...args));
+      for (const a of args) assert.ok(out.includes(a), `${l}.${k} missing ${a}: ${out}`);
+    }
+    assert.ok(!String(S[l].man(1500000)).includes('NaN'));
+    assert.ok(!String(S[l].yen(1500000)).includes('NaN'));
+  }
+});

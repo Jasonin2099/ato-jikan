@@ -6,6 +6,15 @@ const core = JSON.parse('[' + /const CORE = \[([\s\S]*?)\];/.exec(sw)[1].replace
 test('every precached file exists', () => {
   for (const f of core) if (f !== './') assert.ok(fs.existsSync(path.join(root, f)), f);
 });
+test('runtime scripts, fonts and manifest icons are in the service-worker cache list', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const needed = new Set(['index.html', 'manifest.webmanifest']);
+  for (const m of html.matchAll(/<script src="([^"]+)"/g)) needed.add(m[1].split('?')[0]);
+  for (const m of html.matchAll(/url\((fonts\/[^)]+)\)/g)) needed.add(m[1]);
+  for (const f of needed) assert.ok(core.includes(f), f + ' not in sw.js CORE');
+  assert.match(sw, /atojikan-v\d+/);
+  assert.match(sw, /ignoreSearch:\s*true/);
+});
 test('both yearly rule tables are precached and the page loads the table for the calendar year', () => {
   assert.ok(core.includes('rules/2026.json'));
   assert.ok(core.includes('rules/2027.json'));
