@@ -102,3 +102,77 @@ test('projection ignores negative or non-numeric weekly hours', () => {
     assert.strictEqual(r.proj, 500000, String(wh));
   }
 });
+
+test('130万円未満 / 136万円以下 / 178万円以下 / 197万円以下: equality is still under, +1 yen is over', () => {
+  for (const rules of TABLES) {
+    const other = ytd => C.compute(rules, { ...base, young: false, ytd, wage: 1 });
+    assert.strictEqual(other(1299999).status.find(x => x.id === 'shaho').over, false, String(rules.year));
+    assert.strictEqual(other(1299999).hours, 0);
+    assert.strictEqual(other(1300000).status.find(x => x.id === 'shaho').over, true);
+    const young = ytd => C.compute(rules, { ...base, young: true, ytd });
+    assert.strictEqual(young(1360000).status.find(x => x.id === 'fuyo').over, false);
+    assert.strictEqual(young(1360001).status.find(x => x.id === 'fuyo').over, true);
+    assert.strictEqual(young(1780000).status.find(x => x.id === 'tax').over, false);
+    assert.strictEqual(young(1780001).status.find(x => x.id === 'tax').over, true);
+    assert.strictEqual(young(1970000).status.find(x => x.id === 'tokuteiEnd').over, false);
+    assert.strictEqual(young(1970001).status.find(x => x.id === 'tokuteiEnd').over, true);
+  }
+});
+
+test('hours round down so paid + remaining hours never exceed the 未満 ceiling', () => {
+  for (const wage of [1, 7, 999, 1200, 1500]) {
+    const r = C.compute(R, { ...base, wage, ytd: 980000 });
+    assert.ok(980000 + r.hours * wage <= r.target.at, String(wage));
+    assert.ok(r.target.at - (980000 + r.hours * wage) < wage, String(wage));
+  }
+});
+
+test('planned and projected totals use the same 超 boundary as paid income', () => {
+  const at = C.walls(R, true).find(w => w.id === 'shaho').at;
+  const eq = C.compute(R, { ...base, ytd: at - 1, planned: 1, wage: 1000, weekHours: 0 });
+  assert.strictEqual(eq.status.find(x => x.id === 'shaho').planOver, false);
+  const over = C.compute(R, { ...base, ytd: at, planned: 1 });
+  assert.strictEqual(over.status.find(x => x.id === 'shaho').planOver, true);
+  const projEq = C.compute(R, { ...base, ytd: at - 10000, wage: 1000, weekHours: 1, weeksLeft: 10 });
+  assert.strictEqual(projEq.proj, at);
+  assert.strictEqual(projEq.status.find(x => x.id === 'shaho').projOver, false);
+});
+
+test('特定親族特別控除 drops the yen after each 以下 cap, including 2027', () => {
+  for (const rules of TABLES) {
+    const k = rules.kyuyoKojo.value, t = rules.tokutei.table;
+    for (let i = 0; i < t.length; i++) {
+      const y = k + t[i][0];
+      assert.strictEqual(C.parentDed(rules, y, true), t[i][1], `${rules.year} ${y}`);
+      const next = i + 1 < t.length ? t[i + 1][1] : 0;
+      assert.strictEqual(C.parentDed(rules, y + 1, true), next, `${rules.year} ${y}+1`);
+    }
+  }
+});
+
+test('non-finite wage, income, planned pay and weekly hours stay finite and do not invent earnings', () => {
+  for (const bad of [Infinity, -Infinity, NaN, '1e309']) {
+    const r = C.compute(R, { ...base, wage: bad, ytd: 0 });
+    assert.strictEqual(r.hours, 0, String(bad));
+    assert.ok(Number.isFinite(r.roomUsed), 'roomUsed ' + bad);
+    const y = C.compute(R, { ...base, wage: 1000, ytd: bad });
+    assert.ok(Number.isFinite(y.room) && Number.isFinite(y.hours), 'ytd ' + bad);
+    const p = C.compute(R, { ...base, ytd: 500000, planned: bad });
+    assert.strictEqual(p.planned, 0, 'planned ' + bad);
+    assert.ok(!p.status.some(x => x.planOver), 'planOver ' + bad);
+    const w = C.compute(R, { ...base, ytd: 500000, wage: 1000, weekHours: bad, weeksLeft: 10 });
+    assert.strictEqual(w.proj, 500000, 'weekHours ' + bad);
+    assert.ok(!w.status.some(x => x.projOver), 'projOver ' + bad);
+  }
+  assert.strictEqual(C.shotoku(R, NaN), 0);
+  assert.strictEqual(C.parentDed(R, Infinity, true), 630000);
+  assert.strictEqual(C.parentDed(R, NaN, false), 380000);
+  assert.strictEqual(C.weeksLeft(new Date('not-a-date')), 0);
+});
+
+test('negative planned income and week counts are treated as zero', () => {
+  const r = C.compute(R, { ...base, ytd: 0, planned: -50, intl: true, termWeeks: -3, vacWeeks: -2 });
+  assert.strictEqual(r.planned, 0);
+  assert.strictEqual(r.legalH, 0);
+  assert.ok(!r.status.some(x => x.planOver));
+});

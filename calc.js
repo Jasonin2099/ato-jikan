@@ -3,7 +3,8 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.AtoJikan = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const shotoku = (R, y) => Math.max(0, y - R.kyuyoKojo.value);
+  const fin = (v, d = 0) => { const n = +v; return Number.isFinite(n) ? n : d; };
+  const shotoku = (R, y) => Math.max(0, fin(y) - R.kyuyoKojo.value);
 
   // 親が受ける控除額（所得税）
   function parentDed(R, y, young) {
@@ -32,21 +33,21 @@
 
   // in: {wage, ytd, pays, young, intl, termWeeks, vacWeeks, weekHours, weeksLeft, planned}
   function compute(R, i) {
-    const wage = Math.max(0, +i.wage || 0), ytd = Math.max(0, +i.ytd || 0), pays = Math.max(1, +i.pays || 1);
+    const wage = Math.max(0, fin(i.wage)), ytd = Math.max(0, fin(i.ytd)), pays = Math.max(1, fin(i.pays, 1));
     const W = walls(R, !!i.young);
     const target = W.find(w => w.id === 'shaho');
     const room = Math.max(0, target.at - ytd);
     const moneyH = wage > 0 ? Math.floor(room / wage) : 0;
-    const wl = Math.max(0, +i.weeksLeft || 0);
+    const wl = Math.max(0, fin(i.weeksLeft));
     // term + vacation weeks can't exceed what is left of the year (stale saved values, typos)
     const cap = i.weeksLeft != null ? Math.ceil(wl) : Infinity;
-    const vacW = Math.min(cap, Math.max(0, +i.vacWeeks || 0)), termW = Math.min(cap - vacW, Math.max(0, +i.termWeeks || 0));
+    const vacW = Math.min(cap, Math.max(0, fin(i.vacWeeks))), termW = Math.min(cap - vacW, Math.max(0, fin(i.termWeeks)));
     const legalH = i.intl ? termW * R.intlWeek.value + vacW * R.intlVacWeek.value : null;
     const hours = legalH === null ? moneyH : Math.min(moneyH, legalH);
     // income from planned shifts (all employers) not paid yet
-    const plan = Math.max(0, +i.planned || 0);
+    const plan = Math.max(0, fin(i.planned));
     // a typo like "-5" or "abc" must not pull the projection below what is already earned
-    const wh = Math.max(0, +i.weekHours || 0);
+    const wh = Math.max(0, fin(i.weekHours));
     const proj = i.weekHours != null && wage > 0 ? ytd + wage * wh * wl : null;
     return {
       hours, moneyH, legalH, room, target, walls: W, proj, planned: plan,
@@ -57,7 +58,12 @@
     };
   }
 
-  function weeksLeft(now) { const n = now || new Date(), e = new Date(n.getFullYear(), 11, 31, 23, 59); return Math.max(0, (e - n) / 864e5 / 7); }
+  function weeksLeft(now) {
+    const n = now || new Date();
+    if (!Number.isFinite(n.getTime())) return 0;
+    const e = new Date(n.getFullYear(), 11, 31, 23, 59);
+    return Math.max(0, (e - n) / 864e5 / 7);
+  }
 
   return { shotoku, parentDed, walls, compute, weeksLeft };
 });
